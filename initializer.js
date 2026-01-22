@@ -1,8 +1,8 @@
 const words = [
     'Love Letter',
     'picnic',
-    'hana & alice',
-    'undo',
+    'Hana & Alice',
+    'Undo',
     'April Story',
     'Lily ChouChou',
     'Butterfly',
@@ -16,14 +16,12 @@ function getRandomInt(min, max) {
 }
 
 // 단어 하나 생성
-function createWord(container) {
-    const word = words[getRandomInt(0, words.length)];
+function createWord(container, word) {
     const span = document.createElement('span');
     span.className = 'word';
     span.textContent = word;
     span.dataset.word = word;
 
-    // 시작 위치
     span.style.top = '0px';
     span.style.left = getRandomInt(20, Math.max(21, container.clientWidth - 120)) + 'px';
 

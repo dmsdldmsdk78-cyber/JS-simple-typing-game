@@ -1,160 +1,139 @@
 /* =========================
-   0️⃣ DOM 요소 가져오기
+   DOM
 ========================= */
 const container = document.querySelector('#container');
 const input = document.querySelector('#input');
 const startBtn = document.querySelector('#startBtn');
 const endBtn = document.querySelector('#endBtn');
-
+const resultOverlay = document.querySelector('#resultOverlay');
+const resultTime = document.querySelector('#resultTime');
+const restartBtn = document.querySelector('#restartBtn');
 
 /* =========================
-   1️⃣ 게임 상태 변수들
+   상태
 ========================= */
-
-// 화면에 떨어지고 있는 단어들
-// 형태: { el: span요소, y: 현재 y좌표 }
 let fallingWords = [];
-
-// 단어가 떨어지는 속도 (px)
+let remainingWords = [];
 let speed = 0.6;
-
-// 게임이 끝났는지 여부
 let isGameOver = true;
-
-// requestAnimationFrame 중복 실행 방지용
 let rafId = null;
-
+let startTime = 0;
 
 /* =========================
-   2️⃣ 단어 하나 추가하는 함수
+   단어 추가
 ========================= */
 function addWord() {
-    // initializer.js에 있는 createWord 사용
-    const el = createWord(container);
+  if (remainingWords.length === 0) return;
 
-    // y좌표를 같이 관리해야 하므로 객체로 저장
-    fallingWords.push({
-        el: el,
-        y: 0
-    });
+  const idx = getRandomInt(0, remainingWords.length);
+  const word = remainingWords.splice(idx, 1)[0];
+  const el = createWord(container, word);
+
+  fallingWords.push({ el, y: 0 });
 }
 
-
 /* =========================
-   3️⃣ 게임 시작
+   게임 시작
 ========================= */
 function startGame() {
-    // 혹시 남아있던 단어들 전부 제거
-    fallingWords.forEach(word => word.el.remove());
-    fallingWords = [];
+  // 초기화
+  fallingWords.forEach(w => w.el.remove());
+  fallingWords = [];
+  remainingWords = [...words];
+  isGameOver = false;
 
-    isGameOver = false;
+  startTime = Date.now();
 
-    // 처음에 단어 2개 생성
-    addWord();
-    addWord();
+  addWord();
+  addWord();
 
-    // 이미 루프가 돌고 있으면 중단
-    if (rafId) cancelAnimationFrame(rafId);
-
-    // 떨어지는 루프 시작
-    rafId = requestAnimationFrame(fallLoop);
+  cancelAnimationFrame(rafId);
+  rafId = requestAnimationFrame(loop);
 }
 
-
 /* =========================
-   4️⃣ 게임 종료 (END 버튼)
+   메인 루프
 ========================= */
-function endGame() {
-    isGameOver = true;
+function loop() {
+  if (isGameOver) return;
 
-    // 애니메이션 루프 중단
-    if (rafId) cancelAnimationFrame(rafId);
-    rafId = null;
-}
+  for (const w of fallingWords) {
+    w.y += speed;
+    w.el.style.top = w.y + 'px';
 
-
-/* =========================
-   5️⃣ 단어 떨어지는 메인 루프
-========================= */
-function fallLoop() {
-    // 게임 끝났으면 아무것도 안 함
-    if (isGameOver) return;
-
-    // 떨어지고 있는 모든 단어 처리
-    for (const word of fallingWords) {
-        // y좌표 증가
-        word.y += speed;
-        word.el.style.top = word.y + 'px';
-
-        // 바닥에 닿았는지 체크
-        const bottom =
-            container.clientHeight - word.el.offsetHeight;
-
-        if (word.y >= bottom) {
-            gameOver();
-            return;
-        }
+    const bottom = container.clientHeight - w.el.offsetHeight;
+    if (w.y >= bottom) {
+      gameOver();
+      return;
     }
+  }
 
-    // 다음 프레임 요청
-    rafId = requestAnimationFrame(fallLoop);
+  rafId = requestAnimationFrame(loop);
 }
 
-
 /* =========================
-   6️⃣ 입력해서 단어 맞추기
+   입력 처리
 ========================= */
 function removeWord() {
-    const value = input.value.trim();
-    if (!value) return;
+  const value = input.value.trim();
+  if (!value) return;
 
-    let removed = false;
+  let removed = false;
 
-    // 맞춘 단어 제거
-    fallingWords = fallingWords.filter(word => {
-        if (word.el.dataset.word === value) {
-            word.el.remove();
-            removed = true;
-            return false; // 배열에서 제거
-        }
-        return true;
-    });
-
-    // 하나 맞췄으면 새 단어 하나 추가
-    if (removed) {
-        addWord();
+  fallingWords = fallingWords.filter(w => {
+    if (w.el.dataset.word === value) {
+      w.el.remove();
+      removed = true;
+      return false;
     }
+    return true;
+  });
 
-    // 입력창 초기화
-    input.value = '';
+  if (removed) addWord();
+
+  // 성공 조건
+  if (remainingWords.length === 0 && fallingWords.length === 0) {
+    success();
+  }
+
+  input.value = '';
 }
 
-
 /* =========================
-   7️⃣ 게임 오버 처리
+   성공 / 실패
 ========================= */
+function success() {
+  isGameOver = true;
+
+  const seconds =
+    ((Date.now() - startTime) / 1000).toFixed(1);
+
+  resultTime.textContent = `총 소요 시간: ${seconds}초`;
+  resultOverlay.classList.remove('hidden');
+}
+
 function gameOver() {
-    isGameOver = true;
-    alert('GAME OVER');
+  isGameOver = true;
+  alert('٩(இ ⌓ இ๑)۶\nGAME OVER💥');
 }
 
-
 /* =========================
-   8️⃣ 이벤트 등록
+   이벤트
 ========================= */
-
-// START 버튼
 startBtn.addEventListener('click', () => {
-    startBtn.style.display = 'none'; // 시작하면 숨김
-    startGame();
+  startBtn.style.display = 'none';
+  startGame();
 });
 
-// END 버튼
 endBtn.addEventListener('click', () => {
-    endGame();
-    startBtn.style.display = ''; // 다시 START 보이게
+  isGameOver = true;
+  cancelAnimationFrame(rafId);
+  startBtn.style.display = '';
 });
 
-// 입력 후 엔터(change 이벤트)
+restartBtn.addEventListener('click', () => {
+  resultOverlay.classList.add('hidden');
+  startBtn.style.display = '';
+});
+
 input.addEventListener('change', removeWord);
