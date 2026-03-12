@@ -22,13 +22,16 @@ let fallingWords = [];
 let remainingWords = [];
 
 // ✅ 떨어지는 속도(px)
-let speed = 0.6;
+let speed = 0.25;
 
 // ✅ 게임 진행 중인가?
 let isGameOver = true;
 
 // ✅ requestAnimationFrame id (루프 중복 방지 / 중단용)
 let rafId = null;
+
+// ✅ 단어 순차 생성용 타이머
+let spawnTimer = null; 
 
 // ✅ 시작 시간(초 계산용)
 let startTime = 0;
@@ -45,7 +48,7 @@ function getRandomInt(min, max) {
 
 // ✅ 루프를 안전하게 멈추는 함수 (꼬임 방지 핵심)
 function stopLoop() {
-    if (rafId) cancelAnimationFrame(rafId);
+    if (rafId) cancelAnimationFrame(rafId); //값이있을때 비워라.
     rafId = null;
 }
 
@@ -94,9 +97,6 @@ function resetGame() {
 
     // 결과창 숨기기(리셋)
     resultOverlay.classList.add('hidden');
-
-    // 버튼 상태(원하면 여기서 통일)
-    // startBtn.style.display = '';
 }
 
 /*
@@ -104,14 +104,26 @@ function resetGame() {
   "reset → 상태 ON → 시간 기록 → 단어 2개 생성 → loop 시작"
 */
 function startGame() {
+
+       if (spawnTimer) {
+        clearInterval(spawnTimer);
+        spawnTimer = null;
+    }
     resetGame();
 
     isGameOver = false;
     startTime = Date.now();
 
-    // 시작 시 단어 2개 깔기
+    // 시작 시 단어 1개 깔기
     addWord();
-    addWord();
+
+    // 이후엔 일정 간격으로 1개씩
+    if (spawnTimer) clearInterval(spawnTimer);
+    spawnTimer = setInterval(() => {
+        if (isGameOver) return;        // 게임 끝나면 더 안 뽑음
+        if (remainingWords.length === 0) return; // 덱 비면 더 안 뽑음
+        addWord();
+    }, 1800);
 
     // 루프 중복 방지: 기존 루프 중단 후 새로 시작
     stopLoop();
@@ -125,6 +137,9 @@ function startGame() {
 function endGame() {
     isGameOver = true;
     stopLoop();
+
+    if (spawnTimer) clearInterval(spawnTimer);
+    spawnTimer = null;
 
     startBtn.style.display = '';
 }
@@ -181,9 +196,6 @@ function removeWord() {
         return true;
     });
 
-    // 맞췄으면 새 단어 추가(기본은 "맞추면 하나 추가" 방식)
-    if (removed) addWord();
-
     // 성공 조건: 덱도 비고, 화면도 비면 성공
     if (remainingWords.length === 0 && fallingWords.length === 0) {
         success();
@@ -201,6 +213,9 @@ function success() {
     isGameOver = true;
     stopLoop();
 
+    if (spawnTimer) clearInterval(spawnTimer);
+    spawnTimer = null;
+
     const seconds = ((Date.now() - startTime) / 1000).toFixed(1);
     resultTime.textContent = `총 소요 시간: ${seconds}초`;
 
@@ -210,6 +225,10 @@ function success() {
 function gameOver() {
     isGameOver = true;
     stopLoop();
+
+    if (spawnTimer) clearInterval(spawnTimer);
+    spawnTimer = null;
+
     alert('٩(இ ⌓ இ๑)۶\nGAME OVER💥');
 }
 

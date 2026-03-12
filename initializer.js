@@ -1,13 +1,13 @@
 const words = [
-    'Love Letter',
-    'picnic',
-    'Hana & Alice',
-    'Undo',
-    'April Story',
-    'Lily ChouChou',
-    'Butterfly',
-    'Rainbow Song',
-    'Last Letter'
+    '러브레터',
+    '피크닉',
+    '하나와앨리스',
+    '고스트스프',
+    '4월이야기',
+    '릴리슈슈의 모든것',
+    '스왈로우테일 버터플라이',
+    '무지개여신',
+    '라스트레터'
 ];
 
 // 랜덤 숫자 만들기

@@ -25,12 +25,15 @@ body {
 }
 
 #main>h2 {
+    display: inline-block;
+    /* 여백 추가 */
+    padding: 10px 25px;
     text-align: center;
-    color: aliceblue;
+    color: rgb(255, 255, 255);
     background-color: #516c83;
     border-radius: 30px;
-    font-size:30px;
-    font-family: "Zen Maru Gothic", sans-serif;
+    font-size: 30px;
+     font-family: "Maven Pro", sans-serif;
 }
 
 /* container는 고정 %높이 삭제하고, 남는 공간을 먹게 */
@@ -55,9 +58,10 @@ body {
 .word {
     position: absolute;
     color: white;
-    font-size:30px;
+    font-size: 30px;
     -webkit-text-stroke: 2px rgb(120, 158, 184);
-    font-family: "Changa One", sans-serif;
+    font-family: "Dongle", sans-serif;
+    font-size: 65px;
 }
 
 /* 키영역은 아래에 붙게(선택) */
